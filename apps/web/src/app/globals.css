@@ -137,3 +137,30 @@ a {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Application shell */
+
+nav[aria-label="Main navigation"] {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+nav[aria-label="Main navigation"]:hover {
+    scrollbar-color: var(--border-strong) transparent;
+}
+
+nav[aria-label="Main navigation"]::-webkit-scrollbar-thumb {
+    background: transparent;
+}
+
+nav[aria-label="Main navigation"]:hover::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+}
+
+#main-content {
+    scrollbar-gutter: stable;
+}
+
+kbd {
+    font-family: var(--font-geist-mono), monospace;
+}
