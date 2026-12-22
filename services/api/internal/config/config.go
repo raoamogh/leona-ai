@@ -8,12 +8,14 @@ import (
 )
 
 type Config struct {
-	Environment       string
-	Port              string
-	DatabaseURL       string
-	SupabaseURL       string
-	SupabaseAnonKey   string
-	CORSAllowedOrigin string
+	Environment           string
+	Port                  string
+	DatabaseURL           string
+	SupabaseURL           string
+	SupabaseAnonKey       string
+	CORSAllowedOrigin     string
+	ScraperURL            string
+	ScraperInternalAPIKey string
 }
 
 func Load() (*Config, error) {
@@ -26,6 +28,13 @@ func Load() (*Config, error) {
 		SupabaseURL:       os.Getenv("SUPABASE_URL"),
 		SupabaseAnonKey:   os.Getenv("SUPABASE_ANON_KEY"),
 		CORSAllowedOrigin: getEnv("CORS_ALLOWED_ORIGIN", "http://localhost:3000"),
+		ScraperURL: getEnv(
+			"SCRAPER_URL",
+			"http://127.0.0.1:8001",
+		),
+		ScraperInternalAPIKey: os.Getenv(
+			"SCRAPER_INTERNAL_API_KEY",
+		),
 	}
 
 	required := map[string]string{

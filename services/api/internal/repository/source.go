@@ -143,3 +143,47 @@ func (r *SourceRepository) Create(
 
 	return source, err
 }
+
+func (r *SourceRepository) GetByID(
+	ctx context.Context,
+	userID uuid.UUID,
+	workspaceID uuid.UUID,
+	sourceID uuid.UUID,
+) (ContactSource, error) {
+	var source ContactSource
+
+	err := database.WithUser(
+		ctx,
+		r.pool,
+		userID,
+		func(tx pgx.Tx) error {
+			return tx.QueryRow(ctx, `
+				SELECT
+					id,
+					workspace_id,
+					name,
+					url,
+					access_status::text,
+					automated_access,
+					business_contact_collection,
+					created_at,
+					updated_at
+				FROM public.contact_sources
+				WHERE id = $1
+				  AND workspace_id = $2
+			`, sourceID, workspaceID).Scan(
+				&source.ID,
+				&source.WorkspaceID,
+				&source.Name,
+				&source.URL,
+				&source.AccessStatus,
+				&source.AutomatedAccess,
+				&source.BusinessContactCollection,
+				&source.CreatedAt,
+				&source.UpdatedAt,
+			)
+		},
+	)
+
+	return source, err
+}

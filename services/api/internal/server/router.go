@@ -15,6 +15,7 @@ import (
 	"github.com/leona-ai/api/internal/middleware"
 	"github.com/leona-ai/api/internal/repository"
 	"github.com/leona-ai/api/internal/response"
+	"github.com/leona-ai/api/internal/scraper"
 )
 
 func NewRouter(
@@ -26,7 +27,7 @@ func NewRouter(
 	router.Use(chimiddleware.RequestID)
 	router.Use(chimiddleware.Logger)
 	router.Use(chimiddleware.Recoverer)
-	router.Use(chimiddleware.Timeout(30 * time.Second))
+	router.Use(chimiddleware.Timeout(75 * time.Second))
 
 	router.Use(cors.Handler(cors.Options{
 		AllowedOrigins: []string{
@@ -82,6 +83,25 @@ func NewRouter(
 		permissionRepo,
 	)
 
+	var scraperClient *scraper.Client
+
+	if cfg.ScraperInternalAPIKey != "" {
+		scraperClient = scraper.NewClient(
+			cfg.ScraperURL,
+			cfg.ScraperInternalAPIKey,
+		)
+	}
+
+	ingestionRepo :=
+		repository.NewContactIngestionRepository(db)
+
+	extractionHandler := handler.NewExtractionHandler(
+		sourceRepo,
+		permissionRepo,
+		ingestionRepo,
+		scraperClient,
+	)
+
 	router.Get("/health", healthHandler.Health)
 	router.Get("/ready", healthHandler.Ready)
 
@@ -99,6 +119,10 @@ func NewRouter(
 
 				r.Get("/sources", sourceHandler.List)
 				r.Post("/sources", sourceHandler.Create)
+				r.Post(
+					"/sources/{sourceID}/extract",
+					extractionHandler.Run,
+				)
 			},
 		)
 	})
