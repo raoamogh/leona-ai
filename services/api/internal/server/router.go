@@ -66,6 +66,22 @@ func NewRouter(
 		connectorRepo,
 	)
 
+	permissionRepo := repository.NewPermissionRepository(db)
+
+	contactRepo := repository.NewContactRepository(db)
+
+	contactHandler := handler.NewContactHandler(
+		contactRepo,
+		permissionRepo,
+	)
+
+	sourceRepo := repository.NewSourceRepository(db)
+
+	sourceHandler := handler.NewSourceHandler(
+		sourceRepo,
+		permissionRepo,
+	)
+
 	router.Get("/health", healthHandler.Health)
 	router.Get("/ready", healthHandler.Ready)
 
@@ -75,6 +91,16 @@ func NewRouter(
 		r.Get("/me", handler.CurrentUser)
 		r.Get("/workspaces", workspaceHandler.List)
 		r.Get("/connectors", connectorHandler.List)
+		r.Route(
+			"/workspaces/{workspaceID}",
+			func(r chi.Router) {
+				r.Get("/contacts", contactHandler.List)
+				r.Get("/contacts/stats", contactHandler.Stats)
+
+				r.Get("/sources", sourceHandler.List)
+				r.Post("/sources", sourceHandler.Create)
+			},
+		)
 	})
 
 	router.NotFound(func(
