@@ -1,5 +1,6 @@
 import asyncio
 import ipaddress
+import re
 import socket
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -57,7 +58,7 @@ async def validate_url(url: str) -> ValidatedURL:
         parsed = urlsplit(url)
 
         hostname = parsed.hostname
-        port = parsed.port or 443
+        port = parsed.port if parsed.port is not None else 443
 
     except ValueError as exc:
         raise UnsafeURLError("Malformed URL") from exc
@@ -68,7 +69,7 @@ async def validate_url(url: str) -> ValidatedURL:
     if not hostname:
         raise UnsafeURLError("Missing hostname")
 
-    if parsed.username or parsed.password:
+    if parsed.username is not None or parsed.password is not None:
         raise UnsafeURLError("URL credentials are not supported")
 
     if port != 443:
@@ -99,6 +100,15 @@ async def validate_url(url: str) -> ValidatedURL:
         hostname = hostname.encode("idna").decode("ascii")
     except UnicodeError as exc:
         raise UnsafeURLError("Invalid hostname") from exc
+
+    if len(hostname) > 253 or not all(
+        re.fullmatch(
+            r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",
+            label,
+        )
+        for label in hostname.split(".")
+    ):
+        raise UnsafeURLError("Invalid hostname")
 
     try:
         async with asyncio.timeout(5):
