@@ -25,6 +25,17 @@ class Settings(BaseSettings):
     max_concurrent_requests: int = Field(default=5, ge=1, le=20)
 
     user_agent: str = "LeonaAI/0.1"
+    max_html_characters: int = Field(
+        default=250_000,
+        ge=1024,
+        le=250_000,
+    )
+
+    max_url_length: int = Field(
+        default=2048,
+        ge=256,
+        le=4096,
+    )
 
 
 @lru_cache
