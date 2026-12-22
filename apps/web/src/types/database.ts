@@ -66,6 +66,224 @@ export type Database = {
           },
         ]
       }
+      contact_discoveries: {
+        Row: {
+          contact_id: string
+          discovered_at: string
+          id: string
+          source_id: string
+          source_url: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id: string
+          discovered_at?: string
+          id?: string
+          source_id: string
+          source_url: string
+          workspace_id: string
+        }
+        Update: {
+          contact_id?: string
+          discovered_at?: string
+          id?: string
+          source_id?: string
+          source_url?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_discoveries_contact_id_workspace_id_fkey"
+            columns: ["contact_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "contact_discoveries_source_id_workspace_id_fkey"
+            columns: ["source_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "contact_sources"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "contact_discoveries_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_sources: {
+        Row: {
+          access_status: Database["public"]["Enums"]["source_access_status"]
+          automated_access: boolean
+          business_contact_collection: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          permission_evidence: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          url: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_status?: Database["public"]["Enums"]["source_access_status"]
+          automated_access?: boolean
+          business_contact_collection?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          permission_evidence?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          url: string
+          workspace_id: string
+        }
+        Update: {
+          access_status?: Database["public"]["Enums"]["source_access_status"]
+          automated_access?: boolean
+          business_contact_collection?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          permission_evidence?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          url?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_sources_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_sources_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_sources_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_suppressions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          normalized_value: string
+          reason: string
+          type: Database["public"]["Enums"]["contact_type"]
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          normalized_value: string
+          reason: string
+          type: Database["public"]["Enums"]["contact_type"]
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          normalized_value?: string
+          reason?: string
+          type?: Database["public"]["Enums"]["contact_type"]
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_suppressions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_suppressions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contacts: {
+        Row: {
+          created_at: string
+          discovered_at: string
+          id: string
+          last_seen_at: string
+          normalized_value: string
+          outreach_status: Database["public"]["Enums"]["contact_outreach_status"]
+          type: Database["public"]["Enums"]["contact_type"]
+          updated_at: string
+          value: string
+          verification_status: Database["public"]["Enums"]["contact_verification_status"]
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          discovered_at?: string
+          id?: string
+          last_seen_at?: string
+          normalized_value: string
+          outreach_status?: Database["public"]["Enums"]["contact_outreach_status"]
+          type: Database["public"]["Enums"]["contact_type"]
+          updated_at?: string
+          value: string
+          verification_status?: Database["public"]["Enums"]["contact_verification_status"]
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          discovered_at?: string
+          id?: string
+          last_seen_at?: string
+          normalized_value?: string
+          outreach_status?: Database["public"]["Enums"]["contact_outreach_status"]
+          type?: Database["public"]["Enums"]["contact_type"]
+          updated_at?: string
+          value?: string
+          verification_status?: Database["public"]["Enums"]["contact_verification_status"]
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dataset_records: {
         Row: {
           collected_at: string
@@ -669,6 +887,13 @@ export type Database = {
     }
     Enums: {
       connector_status: "not_configured" | "active" | "disabled" | "error"
+      contact_outreach_status: "pending_review" | "eligible" | "suppressed"
+      contact_type: "email" | "phone"
+      contact_verification_status:
+        | "unverified"
+        | "format_valid"
+        | "verified"
+        | "invalid"
       job_status:
         | "queued"
         | "running"
@@ -678,6 +903,7 @@ export type Database = {
         | "cancelled"
       log_level: "debug" | "info" | "warning" | "error"
       organization_role: "owner" | "admin" | "member"
+      source_access_status: "pending" | "permitted" | "restricted" | "revoked"
       workspace_role: "admin" | "editor" | "viewer"
       workspace_status: "active" | "paused" | "archived"
       workspace_type:
@@ -815,6 +1041,14 @@ export const Constants = {
   public: {
     Enums: {
       connector_status: ["not_configured", "active", "disabled", "error"],
+      contact_outreach_status: ["pending_review", "eligible", "suppressed"],
+      contact_type: ["email", "phone"],
+      contact_verification_status: [
+        "unverified",
+        "format_valid",
+        "verified",
+        "invalid",
+      ],
       job_status: [
         "queued",
         "running",
@@ -825,6 +1059,7 @@ export const Constants = {
       ],
       log_level: ["debug", "info", "warning", "error"],
       organization_role: ["owner", "admin", "member"],
+      source_access_status: ["pending", "permitted", "restricted", "revoked"],
       workspace_role: ["admin", "editor", "viewer"],
       workspace_status: ["active", "paused", "archived"],
       workspace_type: [
